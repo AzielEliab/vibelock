@@ -31,7 +31,13 @@ Python 3.10+, numpy, scipy, pytest. No hardware. Fixtures in
    machine-learning stack into the core CLI.
 5. **Do not invent evaluation numbers or fake citations.** Thresholds
    are engineering defaults. If you measure something on a real set,
-   say so, with the set’s name and license.
+   say so, with the set’s name and license. The forensic benchmark
+   (`python -m vibelock.forensic_benchmark`) is the only place that
+   reports measured false-positive and false-negative rates, and only
+   for its synthetic split. Do not copy those rates into the README as
+   an accuracy. Audio results must keep the uncalibrated label until a
+   held-out human corpus is actually used, and even then only the
+   measured rates may be stated.
 6. **Do not gut the DSP to make a test pass.** If a threshold is too
    tight, loosen the test.
 7. **Suite mesh is a proxy, not a local op.** `/v1/mesh/*` PROXY to

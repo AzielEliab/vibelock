@@ -167,6 +167,14 @@ physically-plausible pairs**, not from a published human dataset. Visual
 fixtures are also synthetic cartoons (`vibelock/synth_media.py`). This
 README does not invent evaluation numbers.
 
+Audio forensic cutoffs in `vibelock/forensic.py` are labeled
+**uncalibrated** on every audio result. They are engineering defaults.
+`python -m vibelock.forensic_benchmark` measures false positives, false
+negatives, and Wilson 95% intervals on a held-out labeled synthetic set
+(genuine cartoons, degraded cartoons, and constructed attacks). Those
+rates belong to that set only. The command does not print a human-speech
+accuracy, and it does not rewrite the cutoffs.
+
 Privacy: no STT, no identity, no face recognition. Raw media is not
 retained by default. Processing is local.
 
@@ -218,7 +226,7 @@ vibelock ui                # localhost UI on 127.0.0.1:8760
 
 `vibelock ui` prints `Open http://127.0.0.1:8760/`.
 
-Binds to `127.0.0.1` only. Self-contained HTML (no CDN, no telemetry). The page follows the system light or dark setting. One primary action: **Add file** (WAV / PNG / PPM / `.vlvd`; MP3/MP4/WebM/MOV and other containers this build can decode; FLAC when a decoder is present; uncompressed PCM MP4 without ffmpeg). **Advanced** (collapsed) holds the vibration file, **Sample tone**, **Sample photo**, **Sample deepfake**, hashes, checks, and **Export JSON report**. The simple result is one sentence, a score, and which signal channels had evidence (*consistent* / *inconsistent*). A channel without evidence stays insufficient. The score is a risk index, not an accuracy rate. Hard max size; truncated or foreign files are rejected in plain language, with a next step, and the process keeps running. Compressed containers without ffmpeg fail closed.
+Binds to `127.0.0.1` only. Self-contained HTML (no CDN, no telemetry). The page follows the system light or dark setting. One primary action: **Add file** (WAV / PNG / PPM / `.vlvd`; MP3/MP4/WebM/MOV and other containers this build can decode; FLAC when a decoder is present; uncompressed PCM MP4 without ffmpeg). **Advanced** (collapsed) holds the vibration file, **Sample tone**, **Sample photo**, **Sample deepfake**, hashes, checks, and **Export JSON report**. The simple result is one sentence, a score, and which signal channels had evidence (*consistent* / *inconsistent*). A channel without evidence stays insufficient. The score is a risk index, not an accuracy rate. Audio forensic heuristic thresholds are uncalibrated. Hard max size; truncated or foreign files are rejected in plain language, with a next step, and the process keeps running. Compressed containers without ffmpeg fail closed.
 
 The About panel states the courtroom limitation.
 
@@ -271,7 +279,12 @@ python examples/analyze_deepfake.py
 ```bash
 pip install -e ".[dev]"
 python -m pytest -q
+python -m vibelock.forensic_benchmark
 ```
+
+The benchmark command prints held-out false positives, false negatives,
+and Wilson intervals for the synthetic contract split. It does not print
+an accuracy. `--full` uses a larger synthetic split with the same rule.
 
 Fixtures in `tests/conftest.py` are synthetic. They prove each physical
 check moves the score the right way (authentic higher than attacked).

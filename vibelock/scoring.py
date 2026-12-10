@@ -399,10 +399,12 @@ class AnalysisResult:
     fps: float = 0.0
     verdict: str = ""
     channels: list[ChannelReport] = field(default_factory=list)
+    # Present on audio results. Engineering defaults, not a measured accuracy.
+    threshold_calibration: dict[str, Any] | None = None
 
     def to_dict(self) -> dict[str, Any]:
         verdict = self.verdict or verdict_of(self.score, self.reason_codes, self.mode)
-        return {
+        blob: dict[str, Any] = {
             "score": float(self.score),
             "mode": self.mode,
             "verdict": verdict,
@@ -416,6 +418,9 @@ class AnalysisResult:
             "channels": [c.to_dict() for c in self.channels],
             "notes": list(self.notes),
         }
+        if self.threshold_calibration is not None:
+            blob["threshold_calibration"] = self.threshold_calibration
+        return blob
 
 
 def clip01(x: float) -> float:
@@ -559,9 +564,14 @@ def analyze(
     """
     from vibelock.dsp import as_mono_float, rms
     from vibelock.dual_channel import analyze_dual
-    from vibelock.forensic import analyze_audio
+    from vibelock.forensic import (
+        THRESHOLD_CALIBRATION_NOTE,
+        analyze_audio,
+        threshold_calibration_payload,
+    )
 
     notes: list[str] = []
+    threshold_calibration: dict[str, Any] | None = None
     extra: list[str] = []
     checks: list[CheckResult] = []
     signals: list[str] = []
@@ -578,6 +588,8 @@ def analyze(
             sample_rate = 16000
         checks.extend(analyze_audio(audio_v, sample_rate))
         signals.append("audio")
+        notes.append(THRESHOLD_CALIBRATION_NOTE)
+        threshold_calibration = threshold_calibration_payload()
 
     has_vib = False
     vibration_note = (
@@ -674,6 +686,7 @@ def analyze(
         n_frames=n_frames,
         fps=rate,
     )
+    result.threshold_calibration = threshold_calibration
     result.channels = build_channels(
         result.checks,
         has_audio=audio_v is not None,

@@ -14,7 +14,7 @@ const DESCRIPTION =
   "VibeLock by Aziel Eliab is physics + A/V deepfake risk assessment for audio, image, and talking-head sync. Not a lie detector and not courtroom proof.";
 const MOTTO = "Sound can be forged. Pixels can be forged. Physics is harder to fake.";
 const BANNER =
-  "Physics + A/V deepfake detection is a risk assessment, not a lie detector and not courtroom proof. Hosted is not a live microphone. The Worker does not decode MP4/MP3 bytes — this page asks the browser to decode common audio/video, then calls POST /v1/analyze. Full local decode stays on 127.0.0.1 via vibelock detect when ffmpeg is installed. Channels without evidence stay insufficient. The score is a risk index, not an accuracy rate.";
+  "Physics + A/V deepfake detection is a risk assessment, not a lie detector and not courtroom proof. Hosted is not a live microphone. The Worker does not decode MP4/MP3 bytes — this page asks the browser to decode common audio/video, then calls POST /v1/analyze. Full local decode stays on 127.0.0.1 via vibelock detect when ffmpeg is installed. Channels without evidence stay insufficient. The score is a risk index, not an accuracy rate. Audio forensic heuristic thresholds are uncalibrated.";
 
 function escapeHtml(value) {
   return String(value)
@@ -917,7 +917,7 @@ footer{margin-top:36px;color:var(--muted);font-size:14px}
 
   <section class="card" id="workspace">
     <h2>Analyze</h2>
-    <p class="help">Run VibeLock in this browser. Paste feature notes, fill the same fields as <code>POST /v1/analyze</code>, or upload WAV, MP3, MP4, WebM, or a still. The browser decodes the file. This server does not. Results cite physics, linguistics, vibration, and related channels. A channel with no evidence stays insufficient. The score is a risk index, not an accuracy rate. Not a live mic.</p>
+    <p class="help">Run VibeLock in this browser. Paste feature notes, fill the same fields as <code>POST /v1/analyze</code>, or upload WAV, MP3, MP4, WebM, or a still. The browser decodes the file. This server does not. Results cite physics, linguistics, vibration, and related channels. A channel with no evidence stays insufficient. The score is a risk index, not an accuracy rate. Audio forensic heuristic thresholds are uncalibrated. Not a live mic.</p>
     <form id="analyze-form">
       <label for="notes">Notes or JSON (features / visual / video / pitch / av)</label>
       <textarea id="notes" maxlength="8000" placeholder="rms: 0.08&#10;zcr: 0.07&#10;visual.blockiness: 1.8&#10;pitch.f0_jump: 8.5&#10;or paste a /v1/analyze JSON body"></textarea>

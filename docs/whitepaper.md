@@ -176,6 +176,36 @@ Checks:
   are not stop-gap onsets (`TEMPORAL_SPLICE`). Envelope modulation at
   vocoder hop rates (`VOCODER_BUZZ`).
 
+### 4.1 Calibration status
+
+Every cutoff in `vibelock/forensic.py` is an **uncalibrated** engineering
+default. Audio results say so in `threshold_calibration.status` and in
+the notes. `check_decay` uses the uncalibrated cutoffs in
+`vibelock/dual_channel.py`. Pitch and phase-shift cutoffs in
+`vibelock/pitch.py` are also uncalibrated. The forensic benchmark does
+not measure those pitch cutoffs.
+
+`python -m vibelock.forensic_benchmark` builds a labeled synthetic set:
+
+- **genuine** — cartoons from `vibelock.synth` (negative class);
+- **degraded** — those cartoons after noise, band-limiting, clipping, or
+  a short dropout (negative class: not an attack);
+- **synthetic** — constructed attacks (positive class): vocoder gating,
+  phase scrambling, zero-phase reconstruction, hard splices, unstable
+  formants.
+
+An index rule assigns train and held-out before scoring. On the train
+split only, the harness fits one score cutoff (flag when the mean of the
+six forensic subscores is below it) by maximizing Youden's J. On the
+held-out split only, it reports false positives, false negatives, and
+Wilson 95% confidence intervals for that cutoff and for the uncalibrated
+reason-code detector (flag when a forensic reason code fires).
+
+That fitted cutoff is not written back into `vibelock/forensic.py`. The
+set is this project's cartoon synthesizer, not a public human corpus and
+not a listening study. The report does not state a human-speech accuracy.
+This document does not copy rates out of a benchmark run.
+
 ## 5. Scoring
 
 Each check returns a subscore in \([0, 1]\) and optionally a reason
@@ -183,7 +213,9 @@ code. Dual-channel weights emphasize coherence, transfer residual, and
 latency; audio-only weights emphasize phase, formants, and splices.
 Thresholds in the implementation are **engineering defaults** chosen so
 that synthetic fixtures move the score in the documented direction.
-They are not operating points from a labeled human trial.
+They are not operating points from a labeled human trial. Audio forensic
+cutoffs stay labeled uncalibrated; §4.1 describes the synthetic held-out
+benchmark and what it does not claim.
 
 Reason codes include:
 
