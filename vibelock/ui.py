@@ -193,7 +193,7 @@ PAGE = r"""<!DOCTYPE html>
 
   <details class="card" id="advanced">
     <summary>Advanced</summary>
-    <p class="help">Simple shows one sentence, a score, and which signal channels had evidence (consistent or inconsistent). A channel without evidence stays insufficient. Advanced adds hashes, checks, sample files, and export. The score is a risk index, not an accuracy rate.</p>
+    <p class="help">Simple shows one sentence, a score, and which signal channels had evidence (consistent or inconsistent). A channel without evidence stays insufficient. Advanced adds hashes, checks, sample files, and export. The score is a risk index, not an accuracy rate. Audio forensic heuristic thresholds are uncalibrated.</p>
     <label for="vib">Vibration WAV (optional)</label>
     <input id="vib" type="file" accept=".wav,audio/wav">
     <div class="row">
@@ -215,7 +215,7 @@ PAGE = r"""<!DOCTYPE html>
   <details class="card">
     <summary>About</summary>
     <p>Author Aziel Eliab. VibeLock __VERSION__.</p>
-    <p>This is a media authenticity advisory (audio, image, and video), not courtroom proof. The score is a risk index, not an accuracy rate.</p>
+    <p>This is a media authenticity advisory (audio, image, and video), not courtroom proof. The score is a risk index, not an accuracy rate. Audio forensic heuristic thresholds are uncalibrated.</p>
     <p>Reading happens on this computer. The page does not send the file anywhere, and it does not record telemetry.</p>
   </details>
 
@@ -258,7 +258,12 @@ PAGE = r"""<!DOCTYPE html>
     $("channels").textContent = channels.length
       ? channels.map((c) => c.name + " " + c.status + (c.evidence && c.evidence !== "none" ? " (" + c.evidence + ")" : "")).join(" · ")
       : "";
-    $("limit-again").textContent = data.limitation || "This is a media authenticity advisory (audio, image, and video), not courtroom proof.";
+    let limit = data.limitation || "This is a media authenticity advisory (audio, image, and video), not courtroom proof.";
+    const cal = data.threshold_calibration;
+    if (cal && cal.status) {
+      limit = limit + " Forensic thresholds: " + cal.status + ".";
+    }
+    $("limit-again").textContent = limit;
     const codes = data.reason_codes || [];
     const box = $("codes");
     box.innerHTML = "";
@@ -431,6 +436,7 @@ def capabilities() -> dict[str, Any]:
         "telemetry": TELEMETRY,
         "courtroom_proof": False,
         "accuracy_claim": False,
+        "forensic_threshold_calibration": "uncalibrated",
         "views": ["simple", "advanced"],
     }
 
